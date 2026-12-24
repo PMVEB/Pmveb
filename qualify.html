@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One last step</title>
+<meta name="description" content="Answer four questions to continue.">
+<link rel="stylesheet" href="/style.css">
+<script src="/track.js"></script>
+</head>
+<body>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1479195984427763&ev=PageView&noscript=1"></noscript>
+<main class="wrap">
+<section style="border:0">
+<span class="tag">ONE LAST STEP</span>
+<h1 style="font-size:28px">Tick all 4 boxes to continue</h1>
+<p class="muted">This training is for people who are ready to start and practise.</p>
+<form id="f">
+<fieldset><legend>1. Do you have ₦12,000 to pay now?</legend><label><input type="checkbox" name="money" value="yes" required> Yes, I can pay now</label></fieldset>
+<fieldset><legend>2. Are you ready to start within the next 7 days?</legend><label><input type="checkbox" name="when" value="yes" required> Yes, I'm ready to start</label></fieldset>
+<fieldset><legend>3. Do you have a smartphone that can run CapCut?</legend><label><input type="checkbox" name="phone" value="yes" required> Yes, I do</label></fieldset>
+<fieldset><legend>4. Can you make time to practise?</legend><label><input type="checkbox" name="time" value="yes" required> Yes, I will practise</label></fieldset>
+<button class="btn" id="next" type="submit" disabled>NEXT →</button>
+<p class="small muted center">You'll finish your payment securely on Selar.</p>
+
+</form>
+</section>
+</main>
+<footer class="wrap">
+<p>Affiliate disclosure: this page is run by an independent affiliate who earns a commission when you buy through it.</p>
+<p>Results depend on your effort, practice and market. No income is guaranteed. This site is not affiliated with or endorsed by Meta or Facebook.</p>
+<p><a href="/privacy.html">Privacy notice</a></p>
+</footer>
+<script>
+var LINK = 'https://selar.com/p/633j7t0t61?affiliate=w3pa';
+var f = document.getElementById('f'), next = document.getElementById('next'), sent = false;
+f.addEventListener('change', function () { next.disabled = !f.checkValidity(); });
+f.addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (!f.checkValidity()) return;
+  next.disabled = true; next.textContent = 'Opening checkout…';
+  if (!sent) { sent = true; track('InitiateCheckout', {currency:'NGN', value:12000, content_name:'Video Editing Blueprint'}); }
+  setTimeout(function () { location.href = LINK; }, 600);
+});
+window.addEventListener('pageshow', function () { next.textContent = 'NEXT →'; next.disabled = !f.checkValidity(); });
+</script>
+</body>
+</html>
