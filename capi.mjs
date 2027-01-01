@@ -2,7 +2,29 @@
 const PIXEL_ID = "1479195984427763";
 const ALLOWED = ["PageView", "ViewContent", "OrderNowClick", "InitiateCheckout"];
 
+// Status check: open /api/event in a browser. It never shows the token.
+async function status(req, context) {
+  const token = process.env.META_ACCESS_TOKEN;
+  const code = process.env.META_TEST_EVENT_CODE;
+  const out = { token_found: !!token, test_event_code: code || "NOT SET", meta_reply: "not checked" };
+  if (token && code) {
+    const res = await fetch(`https://graph.facebook.com/v24.0/${PIXEL_ID}/events?access_token=${encodeURIComponent(token.trim())}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ test_event_code: code.trim(), data: [{
+        event_name: "PageView", event_time: Math.floor(Date.now() / 1000), event_id: "status." + Date.now(),
+        action_source: "website", event_source_url: new URL(req.url).origin + "/",
+        user_data: { client_ip_address: context.ip, client_user_agent: req.headers.get("user-agent") || "" }
+      }] })
+    });
+    const body = await res.json().catch(() => ({}));
+    out.meta_reply = res.ok ? "ACCEPTED" : "REJECTED: " + (body.error?.message || res.status);
+  }
+  return Response.json(out);
+}
+
 export default async (req, context) => {
+  if (req.method === "GET") return status(req, context);
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
   const origin = req.headers.get("origin");
@@ -35,9 +57,9 @@ export default async (req, context) => {
     event.custom_data = { currency: "NGN", value: 12000, content_name: "Video Editing Blueprint" };
 
   const payload = { data: [event] };
-  if (process.env.META_TEST_EVENT_CODE) payload.test_event_code = process.env.META_TEST_EVENT_CODE;
+  if (process.env.META_TEST_EVENT_CODE) payload.test_event_code = process.env.META_TEST_EVENT_CODE.trim();
 
-  const res = await fetch(`https://graph.facebook.com/v24.0/${PIXEL_ID}/events?access_token=${encodeURIComponent(token)}`, {
+  const res = await fetch(`https://graph.facebook.com/v24.0/${PIXEL_ID}/events?access_token=${encodeURIComponent(token.trim())}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
