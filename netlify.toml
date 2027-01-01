@@ -2,3 +2,4 @@
   command = "mkdir -p public/img netlify/functions && cp *.html *.css *.js public/ && cp *.webp public/img/ && cp capi.mjs netlify/functions/"
   publish = "public"
   functions = "netlify/functions"
+  # redeploy 3
