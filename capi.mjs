@@ -1,6 +1,7 @@
 // Meta Conversions API relay. The token is read from Netlify's environment variables only.
 const PIXEL_ID = "1479195984427763";
-const ALLOWED = ["PageView", "ViewContent", "OrderNowClick", "InitiateCheckout"];
+const THANK_YOU = "https://ver-thankyou-affiliate.onrender.com";
+const ALLOWED = ["Purchase", "PageView", "ViewContent", "OrderNowClick", "InitiateCheckout"];
 
 // Status check: open /api/event in a browser. It never shows the token.
 async function status(req, context) {
@@ -28,7 +29,8 @@ export default async (req, context) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
   const origin = req.headers.get("origin");
-  if (origin !== new URL(req.url).origin) return new Response("Forbidden", { status: 403 });
+  const fromThankYou = origin === THANK_YOU;
+  if (!fromThankYou && origin !== new URL(req.url).origin) return new Response("Forbidden", { status: 403 });
 
   const token = process.env.META_ACCESS_TOKEN;
   if (!token) return Response.json({ ok: false, error: "META_ACCESS_TOKEN is not set" }, { status: 500 });
@@ -37,6 +39,9 @@ export default async (req, context) => {
   try { b = await req.json(); } catch { return new Response("Bad request", { status: 400 }); }
   if (!b || !ALLOWED.includes(b.event_name) || typeof b.event_id !== "string")
     return new Response("Bad request", { status: 400 });
+
+  // Purchase is accepted only from the Thank You page, and that page may send nothing else.
+  if ((b.event_name === "Purchase") !== fromThankYou) return new Response("Forbidden", { status: 403 });
 
   const user_data = {
     client_ip_address: context.ip,
@@ -55,6 +60,9 @@ export default async (req, context) => {
   };
   if (b.event_name === "InitiateCheckout" || b.event_name === "ViewContent")
     event.custom_data = { currency: "NGN", value: 12000, content_name: "Video Editing Blueprint" };
+
+  if (b.event_name === "Purchase")
+    event.custom_data = { currency: "NGN", value: 6882, content_name: "Video Editing Blueprint" };
 
   const payload = { data: [event] };
   if (process.env.META_TEST_EVENT_CODE) payload.test_event_code = process.env.META_TEST_EVENT_CODE.trim();
